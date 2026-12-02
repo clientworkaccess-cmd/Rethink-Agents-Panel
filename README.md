@@ -6,10 +6,11 @@ A small, friendly web panel on top of the Paperclip API for the agent team. Afte
 - **Chat:** a lounge where every agent idles; click one to start a new chat or continue the last one. The chat view has a sessions sidebar (several conversations per agent), Markdown replies, a live "working…" line and a Claude-like artifact drawer.
 - **Voice:** a mic button in the chat composer dictates into the draft (you edit and send it yourself), a speaker button reads any agent reply aloud, "Read new replies aloud" reads new replies as they arrive, and **Voice mode** (headset button) is a hands-free conversation with the agent. See [Voice](#voice).
 - **Dashboard:** key numbers, the team strip, a 14-day activity chart, per-agent cards, a live feed, tasks and recent artifacts. Missing data says "Not available"; nothing is invented.
+- **Settings:** edit each agent in Paperclip: name, title (e.g. Manager), Paperclip role, system prompt, and pause/resume. The only screen that changes agents.
 
 Light and dark themes (dark follows the system by default; the top-bar toggle is remembered). `prefers-reduced-motion` keeps characters still except for blinking and turns off transitions.
 
-The browser only talks to the panel. The panel's server calls Paperclip on `127.0.0.1:3100` (only in `lib/paperclip.ts`). It reads, posts chat messages and creates chat-session issues; nothing else writes.
+The browser only talks to the panel. The panel's server calls Paperclip on `127.0.0.1:3100` (only in `lib/paperclip.ts`). It reads, posts chat messages, creates chat-session issues, and (Settings tab only) edits agents; nothing else writes.
 
 ## Setup
 

@@ -3,6 +3,7 @@
 _Last updated: 2026-11-27_
 
 ## Status
+- **Settings tab** on `feat/settings` (2026-12-02), not committed yet. Edits each agent's name, title, Paperclip role, system prompt and pause/resume straight in Paperclip. Server functions round-trip tested against the real Paperclip (same values saved back; a stale prompt save is refused as a conflict). Build passes. **Not yet checked in a browser** (needs a login) and pause/resume not exercised live. Prompts in Paperclip are now the source of truth: pull them into `agentic_brain_organization/prompts/` before editing there.
 - **Team tab** (brief 04, org chart) pushed straight to `main` on Alyan's request (2026-11-27). Checked in mock mode: desktop dark + light, phone list, side panel, collapse, `/org` fallback. **To do on the VPS:** pull, build, restart `agents-panel`, then confirm the real `/org` and `/agents` shapes (`curl -s http://127.0.0.1:3100/api/companies/<cid>/org | head -c 2000`) and that every agent sits under its real manager. If `reportsTo` is not set in Paperclip, everyone shows as a top-level agent: set each agent's manager in Paperclip.
 - Panel V1, V2, the design refresh and brief 03 (chibi characters, front-facing Office) are merged into `main`.
 - **Office polish** on `feat/office-polish`: PR open into `main`, not merged. It implements the decisions on the three PR #4 questions:

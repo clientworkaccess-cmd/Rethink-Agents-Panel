@@ -143,3 +143,19 @@ export type Metrics = {
 };
 
 export type ApiError = { error: string; message: string };
+
+/** Settings tab: one agent's editable fields. `promptHash` guards against overwriting a newer prompt. */
+export type AgentSettings = {
+  id: string;
+  name: string;
+  title: string | null;
+  role: string;
+  status: AgentStatus;
+  prompt: string | null;
+  promptHash: string | null;
+};
+
+export type AgentSettingsPatch = { name?: string; title?: string | null; role?: string };
+
+/** Paperclip's fixed role list (OpenAPI, 2026.1106). "Manager" and similar go in `title`. */
+export const AGENT_ROLES = ["ceo", "cto", "cmo", "cfo", "security", "engineer", "designer", "pm", "qa", "devops", "researcher", "general"] as const;

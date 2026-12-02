@@ -21,6 +21,8 @@ import {
 import type {
   ActivityEvent,
   Agent,
+  AgentSettings,
+  AgentSettingsPatch,
   AgentsPayload,
   Artifact,
   ChatSession,
@@ -59,7 +61,7 @@ export function seg(value: string): string {
   return encodeURIComponent(value);
 }
 
-async function call(method: "GET" | "POST", path: string, body?: unknown): Promise<unknown> {
+async function call(method: "GET" | "POST" | "PATCH" | "PUT", path: string, body?: unknown): Promise<unknown> {
   if (isMock()) {
     try {
       return await mockRequest(method, path, body);
@@ -80,7 +82,7 @@ async function call(method: "GET" | "POST", path: string, body?: unknown): Promi
   } catch {
     throw new PaperclipError("unreachable", 503);
   }
-  if (!res.ok) throw new PaperclipError("upstream", res.status === 404 ? 404 : 502);
+  if (!res.ok) throw new PaperclipError("upstream", [400, 404, 409, 422].includes(res.status) ? res.status : 502);
   const text = await res.text();
   try {
     return text ? JSON.parse(text) : null;
@@ -444,3 +446,55 @@ export function listRecentRuns(limit = 500): Promise<RunRecord[] | null> {
 
 export const listIssuesOptional = () => optional(listIssues);
 export const listArtifactsOptional = (n = 100) => optional(() => listRecentArtifacts(n));
+
+// ---- Settings tab: the only writes to agents (name, title, role, system prompt, pause/resume) ----
+
+export { AGENT_ROLES } from "./types";
+const PROMPT_FILE = "AGENTS.md";
+
+export async function getAgentSettings(agentId: string): Promise<AgentSettings> {
+  const id = seg(agentId);
+  const [raw, file] = await Promise.all([
+    call("GET", `/agents/${id}`),
+    call("GET", `/agents/${id}/instructions-bundle/file?path=${PROMPT_FILE}`).catch((err) => {
+      if (err instanceof PaperclipError && err.status === 404) return null;
+      throw err;
+    }),
+  ]);
+  const a = raw as Record<string, unknown>;
+  const f = file as { content?: unknown; contentHash?: unknown } | null;
+  return {
+    id: String(a.id),
+    name: String(a.name ?? ""),
+    title: typeof a.title === "string" ? a.title : null,
+    role: String(a.role ?? "general"),
+    status: String(a.status ?? "idle") as AgentSettings["status"],
+    prompt: typeof f?.content === "string" ? f.content : null,
+    promptHash: typeof f?.contentHash === "string" ? f.contentHash : null,
+  };
+}
+
+export async function updateAgentFields(agentId: string, patch: AgentSettingsPatch): Promise<AgentSettings> {
+  await call("PATCH", `/agents/${seg(agentId)}`, patch);
+  return getAgentSettings(agentId);
+}
+
+/** Saves the system prompt. Paperclip answers 409 when `baseHash` is stale (someone saved in between). */
+export async function saveAgentPrompt(agentId: string, content: string, baseHash: string | null): Promise<AgentSettings> {
+  try {
+    await call("PUT", `/agents/${seg(agentId)}/instructions-bundle/file`, { path: PROMPT_FILE, content, ...(baseHash ? { baseHash } : {}) });
+  } catch (err) {
+    // Paperclip 2026.1106 answers a stale baseHash with 400: report it as a conflict when the prompt really moved on
+    if (err instanceof PaperclipError && err.status === 400 && baseHash) {
+      const now = await getAgentSettings(agentId);
+      if (now.promptHash !== baseHash) throw new PaperclipError("upstream", 409);
+    }
+    throw err;
+  }
+  return getAgentSettings(agentId);
+}
+
+export async function setAgentPaused(agentId: string, paused: boolean): Promise<AgentSettings> {
+  await call("POST", `/agents/${seg(agentId)}/${paused ? "pause" : "resume"}`, {});
+  return getAgentSettings(agentId);
+}

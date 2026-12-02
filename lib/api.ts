@@ -21,6 +21,8 @@ export async function handle(fn: () => Promise<Response | unknown>): Promise<Res
       if (err.kind === "config") return apiError("not_configured", "The panel is not configured (PAPERCLIP_COMPANY_ID).", 500);
       if (err.status === 400) return apiError("bad_request", "That request is not valid.", 400);
       if (err.status === 404) return apiError("not_found", "Not found in Paperclip.", 404);
+      if (err.status === 409) return apiError("conflict", "This was changed in Paperclip meanwhile. Reload and try again.", 409);
+      if (err.status === 422) return apiError("bad_request", "Paperclip did not accept that value.", 400);
       return apiError("paperclip_error", "Paperclip returned an error.", 502);
     }
     if (err instanceof VoiceError) {

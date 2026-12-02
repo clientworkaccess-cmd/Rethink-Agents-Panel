@@ -1,5 +1,6 @@
 # Changelog
 
+- 2026-12-02 — Settings tab: edit agent name, title, Paperclip role, system prompt (AGENTS.md, stale-save protected) and pause/resume, saved straight to Paperclip. Rule 1 updated: Settings is the only writer to agents.
 - 2026-11-27 — Team tab (brief 04): org chart of who reports to whom. `/api/org` reads Paperclip `GET /companies/{cid}/org`, falls back to each agent's `reportsTo`. Desktop: top-down chart with the shared characters, live status, flowing connectors to working agents, hover/selected chain highlight, collapse per team, pan/zoom/fit, side panel (manager, reports, current task, Chat/Tasks). Phone: indented collapsible list. Mock agents now have reporting lines; `PAPERCLIP_MOCK_ORG_FAIL=1` tests the fallback.
 - 2026-11-27 — Brief 04 (Team tab: org chart from Paperclip `reportsTo` / `GET /companies/{cid}/org`) written in docs/briefs/04-org-chart.md.
 - 2026-11-24 — Fix: chat page crashed for the CRO (and any agent with a briefcase/clipboard/calculator prop): example questions were missing for the props added in brief 03. EXAMPLES now typed Record<Prop> with a fallback.
