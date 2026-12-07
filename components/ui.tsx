@@ -109,6 +109,8 @@ const ICONS = {
   micOff: "M8 2a2 2 0 0 0-2 2v3.5a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2M4 7.5a4 4 0 0 0 8 0M8 11.5V14M5.5 14h5M2.5 2.5l11 11",
   stop: "M4.5 4.5h7v7h-7z",
   headset: "M3 10V8a5 5 0 0 1 10 0v2M3 10h2.5v3.5H3zM10.5 10H13v3.5h-2.5z",
+  feedback: "M2.5 3h11v7.5H8.5l-3 2.5v-2.5h-3zM5.5 6h5M5.5 8h3",
+  rules: "M3 2.5h10v11H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3",
 } as const;
 export type IconName = keyof typeof ICONS;
 

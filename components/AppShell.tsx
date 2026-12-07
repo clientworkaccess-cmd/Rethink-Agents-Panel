@@ -16,6 +16,8 @@ const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/team", label: "Team", icon: "team" },
   { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
   { href: "/chat", label: "Chat", icon: "chat" },
+  { href: "/feedback", label: "Feedback", icon: "feedback" },
+  { href: "/rules", label: "Rules", icon: "rules" },
   { href: "/settings", label: "Settings", icon: "settings" },
 ];
 const COLLAPSE_KEY = "panel-sidebar-collapsed";

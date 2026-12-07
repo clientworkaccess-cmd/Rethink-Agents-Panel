@@ -14,6 +14,7 @@ import Critter from "../character/Critter";
 import { ActivityList, TaskListHeader, TaskRow } from "../lists";
 import { ActivityStatus, Button, Card, EmptyState, InlineNotice, Loading, Mono, PageHeader, Segmented, Select, SectionLabel, Unreachable, statusText } from "../ui";
 import { ActivityChart, Counter, Sparkline } from "./charts";
+import Learning from "./Learning";
 import TaskPanel from "./TaskPanel";
 
 const CrewScene = dynamic(() => import("../character/CrewScene"), { ssr: false, loading: () => <Loading compact label="Gathering the team…" /> });
@@ -203,6 +204,8 @@ export default function Dashboard() {
               )}
             </div>
           </section>
+
+          <Learning />
 
           <div className="grid gap-8 lg:grid-cols-5">
             <section aria-label="Activity chart" className="flex flex-col gap-3 lg:col-span-3">

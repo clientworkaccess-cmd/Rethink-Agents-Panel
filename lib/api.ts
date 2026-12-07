@@ -2,6 +2,7 @@
 import { NextResponse } from "next/server";
 import { PaperclipError } from "./paperclip";
 import { VoiceError } from "./voice";
+import { CroError } from "./cro";
 
 /** Paperclip 2026.1106 rejects a comment whose clientRequestId is not a UUID, so the panel only accepts UUIDs. */
 export const isRequestId = (v: unknown): v is string =>
@@ -24,6 +25,10 @@ export async function handle(fn: () => Promise<Response | unknown>): Promise<Res
       if (err.status === 409) return apiError("conflict", "This was changed in Paperclip meanwhile. Reload and try again.", 409);
       if (err.status === 422) return apiError("bad_request", "Paperclip did not accept that value.", 400);
       return apiError("paperclip_error", "Paperclip returned an error.", 502);
+    }
+    if (err instanceof CroError) {
+      const status = { not_found: 404, bad_request: 400, limit: 409, unavailable: 503 }[err.kind];
+      return apiError(err.kind, err.message, status);
     }
     if (err instanceof VoiceError) {
       if (err.kind === "off") return apiError("voice_off", "Voice is not set up on this panel.", 404);

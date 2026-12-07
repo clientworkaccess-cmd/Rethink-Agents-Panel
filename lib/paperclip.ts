@@ -338,6 +338,30 @@ async function wakeAgent(agentId: string, issueId: string): Promise<void> {
 }
 
 /**
+ * New readout feedback: gives the CRO a task and wakes it, so it turns the feedback into rules right away.
+ * Non-fatal: if Paperclip is down, the CRO's daily run still picks up open feedback.
+ */
+export async function notifyCroOfFeedback(croAgentId: string, weekEnd: string, feedbackId: number): Promise<boolean> {
+  try {
+    const raw = await call("POST", `/companies/${companyId()}/issues`, {
+      title: `Process readout feedback #${feedbackId} (week ending ${weekEnd})`,
+      description:
+        `New feedback on the weekly readout for the week ending ${weekEnd} (readout_feedback id ${feedbackId}).\n\n` +
+        "Process it now: get_new_feedback, then for each point either save_rule (check first) or add_dev_request, " +
+        "then close_feedback. Post one ClickUp message if rules were added. Close this task when done.",
+      assigneeAgentId: seg(croAgentId),
+      status: "todo",
+    });
+    const issue = raw && typeof raw === "object" ? toIssue(unwrapIssue(raw as Record<string, unknown>)) : null;
+    if (issue && wakeMode() !== "off") await wakeAgent(croAgentId, issue.id);
+    return Boolean(issue);
+  } catch (err) {
+    console.warn("[panel] feedback task for the CRO failed", err instanceof PaperclipError ? `${err.kind} ${err.status}` : err);
+    return false;
+  }
+}
+
+/**
  * The single entry point for creating a chat session. Creates the session issue (assigned to the
  * agent, with the marker), posts the first message as a comment and wakes the agent. If Paperclip
  * refuses the issue, the message goes to the agent's single `/chats` conversation instead
