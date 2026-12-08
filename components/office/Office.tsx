@@ -232,7 +232,7 @@ export default function Office() {
                 <Button variant="primary" size="sm" onClick={() => goChat(picked.id)} className="flex-1">
                   Chat
                 </Button>
-                <Button size="sm" onClick={() => router.push(`/dashboard?agent=${encodeURIComponent(picked.id)}`)} className="flex-1">
+                <Button size="sm" onClick={() => router.push(`/overview?agent=${encodeURIComponent(picked.id)}`)} className="flex-1">
                   See tasks
                 </Button>
               </div>

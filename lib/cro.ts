@@ -1,5 +1,6 @@
 // Readouts, feedback, rules and learning stats from Supabase (schema cro). Server-side only.
-// Connects as the restricted panel_app role (DATABASE_URL). Without DATABASE_URL it uses an in-memory example store.
+// Connects as the restricted panel_app role (DATABASE_URL). Always the live database: example data only with CRO_MOCK=1
+// (for development). A missing DATABASE_URL is an error on screen, never silent example data.
 import { Pool } from "pg";
 import type { Learning, Readout, ReadoutSummary, Rule, RuleScope, RuleTarget } from "./cro-types";
 
@@ -18,14 +19,20 @@ export const MAX_ACTIVE = 15;
 let pool: Pool | null = null;
 const db = () => {
   if (!process.env.DATABASE_URL) return null;
-  pool ??= new Pool({ connectionString: process.env.DATABASE_URL, max: 3, ssl: { rejectUnauthorized: false } });
+  if (!pool) {
+    pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 3, ssl: { rejectUnauthorized: false } });
+    // Days, weeks and "last N days" are counted in New York time, not the server's.
+    pool.on("connect", (c) => void c.query("set timezone to 'America/New_York'").catch(() => {}));
+  }
   return pool;
 };
-export const croMock = () => !process.env.DATABASE_URL;
+export const croMock = () => process.env.CRO_MOCK === "1";
 
-async function q<T>(sql: string, params: unknown[] = []): Promise<T[]> {
+export async function q<T>(sql: string, params: unknown[] = []): Promise<T[]> {
+  const conn = db();
+  if (!conn) throw new CroError("unavailable", "The panel is not connected to the database: DATABASE_URL is missing in .env.");
   try {
-    return (await db()!.query(sql, params)).rows as T[];
+    return (await conn.query(sql, params)).rows as T[];
   } catch (err) {
     console.error("[panel cro]", err instanceof Error ? err.message : err);
     throw new CroError("unavailable", "The database is not reachable.");
@@ -107,6 +114,18 @@ export async function addFeedback(weekEnd: string, author: string, text: string)
     [weekEnd, author, body],
   );
   return rows[0];
+}
+
+/** Deletes one feedback. Rules made from it stay (they only lose the link). */
+export async function deleteFeedback(id: number): Promise<void> {
+  if (croMock()) {
+    const i = MOCK.feedback.findIndex((f) => f.id === id);
+    if (i < 0) throw new CroError("not_found", "That feedback no longer exists.");
+    MOCK.feedback.splice(i, 1);
+    return;
+  }
+  const rows = await q(`delete from cro.readout_feedback where id = $1 returning id`, [id]);
+  if (!rows.length) throw new CroError("not_found", "That feedback no longer exists.");
 }
 
 /** Paperclip agent id of the CRO (cro.agents), used to wake it for new feedback. */
@@ -247,7 +266,7 @@ export async function learning(): Promise<Learning> {
   };
 }
 
-/* ------------------------------------------------------------------ mock store (no DATABASE_URL) */
+/* ------------------------------------------------------------------ mock store (CRO_MOCK=1 only) */
 
 const MOCK_CONTENT = {
   headline: "Catawba let too many calls ring out, and lost leads on the same days. Mount Holly had its strongest web week this month.",

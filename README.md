@@ -29,6 +29,8 @@ cp .env.example .env   # then fill in the values below
 | `SESSION_SECRET` | Long random string that signs the session cookie, e.g. `openssl rand -hex 32` |
 | `BASE_PATH` | Sub-path the panel is served under, e.g. `/agents` behind nginx (`https://<domain>/agents`). Empty = root. **Read at build time**: set it before `npm run build`. On Windows Git Bash prefix with `MSYS_NO_PATHCONV=1` |
 | `PAPERCLIP_MOCK` | `1` = built-in example data instead of Paperclip, `0` = real Paperclip |
+| `DATABASE_URL` | Supabase connection as the `panel_app` role (session pooler, port 5432). Needed by Analytics, Weekly Readouts and Rules; without it those pages show an error, never example data |
+| `CRO_MOCK` | Development only. `1` = example data for Analytics, Weekly Readouts and Rules instead of the database |
 | `HOST`, `PORT` | Where the panel listens, default `127.0.0.1:3400` |
 | `PANEL_CHAT_WAKEUP` | Optional. `create` (default): wake the agent once when a chat session is created. `every`: also after each message. `off`: never |
 | `PANEL_SESSION_REPLY_TIMEOUT_MS` | Optional. How long a new session waits for a first reply (with no live run) before the chat falls back to the agent's single `/chats` conversation. Default 180000 |

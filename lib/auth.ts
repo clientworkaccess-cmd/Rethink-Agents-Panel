@@ -8,6 +8,11 @@ function safeEqual(a: string, b: string): boolean {
   return timingSafeEqual(digest(a), digest(b));
 }
 
+/** Names of the login settings missing from the environment (empty = login is set up). */
+export function missingLoginConfig(): string[] {
+  return ["PANEL_EMAIL", "PANEL_PASSWORD", "SESSION_SECRET"].filter((k) => !process.env[k]?.trim());
+}
+
 export function checkCredentials(email: string, password: string): boolean {
   const wantEmail = process.env.PANEL_EMAIL ?? "";
   const wantPassword = process.env.PANEL_PASSWORD ?? "";

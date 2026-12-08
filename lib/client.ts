@@ -2,6 +2,7 @@
 // Browser helpers: calls the panel's own /api routes only (never Paperclip).
 import { useEffect, useRef } from "react";
 import { stripBase, withBase } from "./base";
+import { fmtDate } from "./time";
 
 export class ApiFailure extends Error {
   constructor(
@@ -101,7 +102,7 @@ export function timeAgo(iso: string | null): string {
   const h = Math.round(m / 60);
   if (h < 24) return `${h} h ago`;
   const d = Math.round(h / 24);
-  return d < 14 ? `${d} d ago` : new Date(t).toLocaleDateString();
+  return d < 14 ? `${d} d ago` : fmtDate(t);
 }
 
 export function formatBytes(n: number | null): string {

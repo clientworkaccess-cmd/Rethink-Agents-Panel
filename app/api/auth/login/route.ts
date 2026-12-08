@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { COOKIE_PATH } from "@/lib/base";
-import { checkCredentials } from "@/lib/auth";
+import { checkCredentials, missingLoginConfig } from "@/lib/auth";
 import { createSession, SESSION_COOKIE, SESSION_MAX_AGE } from "@/lib/session";
 
 export async function POST(req: NextRequest) {
@@ -12,6 +12,15 @@ export async function POST(req: NextRequest) {
     password = typeof body.password === "string" ? body.password : "";
   } catch {
     // fall through: empty credentials are rejected below
+  }
+  const missing = missingLoginConfig();
+  if (missing.length) {
+    // a setup problem, not a wrong password: say which settings are missing (names only, never values)
+    console.error(`[panel] login is not set up: missing ${missing.join(", ")} in .env`);
+    return NextResponse.json(
+      { error: "not_configured", message: `Login is not set up on this server: ${missing.join(", ")} missing in .env. Add it and restart.` },
+      { status: 500 },
+    );
   }
   if (!checkCredentials(email, password)) {
     await new Promise((r) => setTimeout(r, 400)); // slow down guessing a little

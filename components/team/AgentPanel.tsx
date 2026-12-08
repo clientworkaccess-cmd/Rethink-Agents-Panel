@@ -99,7 +99,7 @@ export default function AgentPanel({ agent, activity, run, manager, reports, act
           <Icon name="chat" />
           Chat
         </Link>
-        <Link href={`/dashboard?agent=${encodeURIComponent(agent.id)}`} className={buttonClass("secondary", "md", "flex-1")}>
+        <Link href={`/overview?agent=${encodeURIComponent(agent.id)}`} className={buttonClass("secondary", "md", "flex-1")}>
           <Icon name="dashboard" />
           Tasks
         </Link>

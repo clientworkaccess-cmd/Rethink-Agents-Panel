@@ -4,10 +4,11 @@
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, api } from "@/lib/client";
 import type { Readout, ReadoutSummary } from "@/lib/cro-types";
+import { fmtDate, fmtDay } from "@/lib/time";
 import { Badge, Button, Card, EmptyState, InlineNotice, Loading, PageHeader, SectionLabel, Segmented, Select, cx, type Tone } from "../ui";
 
 const errText = (e: unknown) => (e instanceof ApiFailure ? e.message : "Something went wrong.");
-const day = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const day = fmtDay;
 const weekText = (r: { week_start: string; week_end: string }) => `${day(r.week_start)} – ${day(r.week_end)}`;
 
 const SITE: Record<string, { label: string; tone: Tone }> = {
@@ -163,6 +164,7 @@ export default function Feedback({ initialWeek }: { initialWeek: string | null }
   const [week, setWeek] = useState<string | null>(initialWeek);
   const [readout, setReadout] = useState<{ readout: Readout; authors: string[] } | null>(null);
   const [readErr, setReadErr] = useState<string | null>(null);
+  const [delErr, setDelErr] = useState<string | null>(null);
 
   const loadList = useCallback(async () => {
     try {
@@ -203,7 +205,7 @@ export default function Feedback({ initialWeek }: { initialWeek: string | null }
 
   return (
     <div className="flex h-full min-h-0 flex-col">
-      <PageHeader title="Feedback" meta="Tell the agents what to improve in the weekly readout." />
+      <PageHeader title="Weekly Readouts" meta="Read each weekly readout and tell the agents what to improve." />
       {listErr && !list ? (
         <EmptyState mood="error" title="Readouts could not be loaded" text={listErr} onRetry={loadList} />
       ) : !list ? (
@@ -254,11 +256,32 @@ export default function Feedback({ initialWeek }: { initialWeek: string | null }
                   <ReadoutView r={readout.readout} />
                   <section className="flex flex-col gap-3 border-t border-border pt-6" aria-label="Your feedback">
                     <SectionLabel as="h2">Your feedback</SectionLabel>
+                    {delErr && <InlineNotice tone="error">{delErr}</InlineNotice>}
                     {readout.readout.feedback.map((f) => (
                       <Card key={f.id} elevation="middle" className="p-3 text-sm text-foreground">
-                        <p className="text-xs">
-                          {f.author} · {new Date(f.submitted_at).toLocaleDateString()}
-                        </p>
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-xs">
+                            {f.author} · {fmtDate(f.submitted_at)}
+                          </p>
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            aria-label="Delete this feedback"
+                            onClick={async () => {
+                              if (!window.confirm("Delete this feedback? Rules already made from it stay.")) return;
+                              try {
+                                await api(`/api/feedback/${f.id}`, { method: "DELETE" });
+                                setDelErr(null);
+                                loadList();
+                                loadReadout(readout.readout.week_end);
+                              } catch (e) {
+                                setDelErr(e instanceof ApiFailure ? e.message : "The feedback could not be deleted.");
+                              }
+                            }}
+                          >
+                            Delete
+                          </Button>
+                        </div>
                         <p className="whitespace-pre-wrap">{f.raw_text}</p>
                       </Card>
                     ))}

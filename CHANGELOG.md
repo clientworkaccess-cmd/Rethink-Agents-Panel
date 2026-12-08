@@ -1,5 +1,12 @@
 # Changelog
 
+- 2026-12-08 — Analytics, Weekly Readouts and Rules always use the live database; example data only with CRO_MOCK=1; a missing DATABASE_URL shows an error and a startup warning
+- 2026-12-08 — Settings: system prompt opens as a Markdown preview (Edit to change it); feedback Delete is now a labelled button
+- 2026-12-08 — Feedback tab renamed Weekly Readouts
+- 2026-12-08 — Removed the "View in GHL" links (GHL opens only the conversations list, not the thread); Outliers card name restored
+- 2026-12-08 — New York time everywhere; Dashboard renamed Overview (/dashboard redirects); Analytics: "Outside normal" outlier rate + explainer note, "View in GHL" for texts/emails; delete feedback; Rules page with tabs, agent filter and on/off switches
+- 2026-12-07 — Added Analytics tab: summary, sites, outliers, call quality, agent accuracy, full lists, finding detail
+- 2026-12-07 — Feedback tab (readouts + feedback form, wakes the CRO), Rules tab (approve/reject, on/off, delete, add), "Mistakes per agent" on Dashboard; Supabase via panel_app (DATABASE_URL). Branch feat/feedback-rules, typechecked; not yet checked in a browser (disk full).
 - 2026-12-02 — Settings tab: edit agent name, title, Paperclip role, system prompt (AGENTS.md, stale-save protected) and pause/resume, saved straight to Paperclip. Rule 1 updated: Settings is the only writer to agents.
 - 2026-11-27 — Team tab (brief 04): org chart of who reports to whom. `/api/org` reads Paperclip `GET /companies/{cid}/org`, falls back to each agent's `reportsTo`. Desktop: top-down chart with the shared characters, live status, flowing connectors to working agents, hover/selected chain highlight, collapse per team, pan/zoom/fit, side panel (manager, reports, current task, Chat/Tasks). Phone: indented collapsible list. Mock agents now have reporting lines; `PAPERCLIP_MOCK_ORG_FAIL=1` tests the fallback.
 - 2026-11-27 — Brief 04 (Team tab: org chart from Paperclip `reportsTo` / `GET /companies/{cid}/org`) written in docs/briefs/04-org-chart.md.

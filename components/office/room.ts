@@ -8,6 +8,7 @@
 import { Container, Graphics, Rectangle, Text } from "pixi.js";
 import { hash, mix } from "@/components/character/model";
 import { CUB_W, CUBE, SIDE_W, WALL_H, type Layout } from "./world";
+import { nowInNY } from "@/lib/time";
 
 /** `label` is the tag text, already made unique by the scene (duplicates get " 2", " 3"). */
 export type DeskOwner = { id: string; label: string; color: number } | null;
@@ -520,9 +521,9 @@ export function buildRoom(
   // ---------- ambient ----------
   let lastSkyKey = "";
   const drawSky = () => {
-    const now = new Date();
-    const h = now.getHours() + now.getMinutes() / 60;
-    const key = `${now.getMinutes() >> 3}`;
+    const now = nowInNY();
+    const h = now.h + now.m / 60;
+    const key = `${now.m >> 3}`;
     if (key === lastSkyKey) return;
     lastSkyKey = key;
     sky.clear();
@@ -622,10 +623,10 @@ export function buildRoom(
   let lastSlow = -1;
   const update = (t: number, reduced: boolean) => {
     // real-time clock
-    const now = new Date();
-    const sec = now.getSeconds() + now.getMilliseconds() / 1000;
-    const min = now.getMinutes() + sec / 60;
-    const hr = (now.getHours() % 12) + min / 60;
+    const now = nowInNY();
+    const sec = now.s + (Date.now() % 1000) / 1000;
+    const min = now.m + sec / 60;
+    const hr = (now.h % 12) + min / 60;
     hands.clear();
     const hand = (a: number, len: number, w: number, color: number) =>
       hands

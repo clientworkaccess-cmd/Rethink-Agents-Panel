@@ -14,9 +14,10 @@ import { VoiceProvider } from "./voice";
 const TABS: { href: string; label: string; icon: IconName }[] = [
   { href: "/office", label: "Office", icon: "office" },
   { href: "/team", label: "Team", icon: "team" },
-  { href: "/dashboard", label: "Dashboard", icon: "dashboard" },
+  { href: "/overview", label: "Overview", icon: "dashboard" },
+  { href: "/analytics", label: "Analytics", icon: "analytics" },
   { href: "/chat", label: "Chat", icon: "chat" },
-  { href: "/feedback", label: "Feedback", icon: "feedback" },
+  { href: "/feedback", label: "Weekly Readouts", icon: "feedback" },
   { href: "/rules", label: "Rules", icon: "rules" },
   { href: "/settings", label: "Settings", icon: "settings" },
 ];

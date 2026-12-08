@@ -90,6 +90,7 @@ const ICONS = {
   team: "M6 2h4v3H6zM2 11h4v3H2zM10 11h4v3h-4zM8 5v3M4 11V8h8v3",
   chevronDown: "m4 6 4 4 4-4",
   chevronRight: "m6 4 4 4-4 4",
+  external: "M9 3h4v4M13 3 7.5 8.5M11 9.5V13H3V5h3.5",
   send: "M3 8h10M9 4l4 4-4 4",
   download: "M8 2v8M4.5 7 8 10.5 11.5 7M3 13.5h10",
   rename: "M3 13h3l7-7-3-3-7 7z",
@@ -109,6 +110,7 @@ const ICONS = {
   micOff: "M8 2a2 2 0 0 0-2 2v3.5a2 2 0 0 0 4 0V4a2 2 0 0 0-2-2M4 7.5a4 4 0 0 0 8 0M8 11.5V14M5.5 14h5M2.5 2.5l11 11",
   stop: "M4.5 4.5h7v7h-7z",
   headset: "M3 10V8a5 5 0 0 1 10 0v2M3 10h2.5v3.5H3zM10.5 10H13v3.5h-2.5z",
+  analytics: "M2.5 13.5h11M4 11V8M7 11V5M10 11V7M13 11V3",
   feedback: "M2.5 3h11v7.5H8.5l-3 2.5v-2.5h-3zM5.5 6h5M5.5 8h3",
   rules: "M3 2.5h10v11H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3",
 } as const;
@@ -338,6 +340,36 @@ export function Select({
  * Exclusive filter choices (DESIGN.md "TabFilters" / segmented control): radio semantics, roving focus,
  * filled selection, never clears the current choice. `compact` = 24px / xs, standard = 32px / sm.
  */
+/** An on/off switch: a sliding knob, with the state written next to it. */
+export function Switch({ on, onChange, label, disabled }: { on: boolean; onChange: (on: boolean) => void; label: string; disabled?: boolean }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      aria-label={label}
+      disabled={disabled}
+      onClick={() => onChange(!on)}
+      className="inline-flex shrink-0 items-center gap-2 text-xs disabled:opacity-50"
+    >
+      <span
+        className={cx(
+          "relative inline-flex h-5 w-9 items-center rounded-full transition-colors duration-(--motion-duration-fast)",
+          on ? "bg-primary" : "bg-control-border",
+        )}
+      >
+        <span
+          className={cx(
+            "absolute size-4 rounded-full bg-background shadow-sm transition-transform duration-(--motion-duration-fast)",
+            on ? "translate-x-4.5" : "translate-x-0.5",
+          )}
+        />
+      </span>
+      <span className={cx("w-6 text-left", on && "text-foreground")}>{on ? "On" : "Off"}</span>
+    </button>
+  );
+}
+
 export function Segmented<T extends string>({
   value,
   onChange,

@@ -81,10 +81,10 @@ export default function Dashboard() {
     [tasks, agentFilter, statusFilter],
   );
 
-  const setAgentFilter = (id: string) => router.replace(id ? `/dashboard?agent=${encodeURIComponent(id)}` : "/dashboard", { scroll: false });
+  const setAgentFilter = (id: string) => router.replace(id ? `/overview?agent=${encodeURIComponent(id)}` : "/overview", { scroll: false });
   const pickAgent = useCallback(
     (id: string) => {
-      router.replace(`/dashboard?agent=${encodeURIComponent(id)}`, { scroll: false });
+      router.replace(`/overview?agent=${encodeURIComponent(id)}`, { scroll: false });
       setTimeout(() => tasksRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 250);
     },
     [router],
@@ -103,7 +103,7 @@ export default function Dashboard() {
   return (
     <div className="relative flex h-full flex-col">
       <PageHeader
-        title="Dashboard"
+        title="Overview"
         meta={
           <>
             {working} working

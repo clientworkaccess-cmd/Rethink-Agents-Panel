@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "@/lib/theme";
 import { flyoutClass } from "../ui";
 import type { DayPoint } from "@/lib/types";
+import { fmtDay } from "@/lib/time";
 
 /** Matches --motion-counter (JS needs the number for its rAF loop; reduced motion skips it). */
 const COUNTER_MS = 700;
@@ -36,7 +37,7 @@ export function Counter({ value, format = (n) => Math.round(n).toLocaleString() 
   return <>{format(shown)}</>;
 }
 
-const dayLabel = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const dayLabel = fmtDay;
 
 /** Runs per day (bars) with tasks completed per day (line), last 14 days. Either series may be missing. */
 export function ActivityChart({ runs, done }: { runs: DayPoint[] | null; done: DayPoint[] | null }) {
